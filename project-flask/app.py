@@ -1,53 +1,36 @@
-"""
-My Buildathon 2 project (Flask)
-TODO: change this line to your project name
-
-Run (terminal inside the project-flask folder):
-    python app.py
-Then open http://127.0.0.1:8000   (Ctrl+C to stop)
-
-This boilerplate already works: a home page with a form that adds items to a list,
-plus an About page. Replace the example parts with YOUR idea.
-
-Folders:
-    templates/   your HTML pages (base.html = the shared layout)
-    static/      your CSS (and images)
-"""
-from flask import Flask, redirect, render_template, request, url_for
+from flask import Flask, redirect, render_template, request
 
 app = Flask(__name__)
-
-# ---------- Data ----------
-# A simple list instead of a database. It's emptied when the server restarts, which is fine for today.
-# TODO: rename it and store what your app needs (dicts are handy: {"name": ..., "rating": ...})
-items = []
+tasks = []
 
 
-# ---------- Pages ----------
 @app.route("/")
 def home():
-    # TODO: pass whatever your page needs to show
-    return render_template("index.html", items=items)
-
-
-@app.route("/add", methods=["POST"])
-def add():
-    # The form's <input name="item"> arrives here
-    item = request.form.get("item", "").strip()
-    if item:
-        items.append(item)
-    return redirect(url_for("home"))   # go back to the home page
+    return render_template("index.html", tasks=tasks)
 
 
 @app.route("/about")
 def about():
-    return render_template("about.html")
+    return "<h1>About</h1><p>Study & Assignment Tracker - Buildathon 2</p><a href='/'>Home</a>"
 
 
-# TODO: add your own routes here, for example:
-# @app.route("/stats")
-# def stats():
-#     return render_template("stats.html", ...)
+@app.route("/subject/<name>")
+def subject(name):
+    return f"<h1>Subject: {name} 📚</h1><a href='/'>Home</a>"
+
+
+@app.route("/add", methods=["POST"])
+def add_task():
+    subject_name = request.form.get("subject", "").strip()
+    topic = request.form.get("topic", "").strip()
+    status = request.form.get("status", "Pending").strip()
+    if subject_name and topic:
+        tasks.append({
+            "subject": subject_name,
+            "topic": topic,
+            "status": status
+        })
+    return redirect("/")
 
 
 if __name__ == "__main__":
